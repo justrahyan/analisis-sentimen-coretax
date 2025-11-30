@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Analisis Aspek – Sentiment Analysis{% endblock %}
+
+{% block content %}
+<section class="space-y-6">
+
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h1 class="text-xl font-semibold tracking-tight text-slate-900">
+                Analisis Aspek
+            </h1>
+            <p class="text-sm text-slate-500">
+                Total ulasan per aspek dan distribusi sentimen tiap aspek.
+            </p>
+        </div>
+    </div>
+
+    <!-- ASPEK TOTAL -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-slate-900">
+                Total Ulasan per Aspek
+            </h2>
+        </div>
+        <div class="mt-3 h-[380px] w-full" id="aspekChart"></div>
+    </section>
+
+    <script>
+        let aspek = {{ aspek_total | safe }};
+        Plotly.newPlot("aspekChart", [{
+            x: Object.keys(aspek),
+            y: Object.values(aspek),
+            type: "bar",
+            marker: {color: "#0ea5e9"}
+        }], {
+            margin: {t: 10, r: 10, b: 60, l: 40}
+        });
+    </script>
+
+    <!-- SENTIMEN PER ASPEK -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-slate-900">
+                Distribusi Sentimen Tiap Aspek
+            </h2>
+        </div>
+        <div class="mt-3 h-[420px] w-full" id="sentimentAspekChart"></div>
+    </section>
+
+    <script>
+        const sentimentAspek = {{ sentiment_aspek | safe }};
+        const aspekLabels = Object.keys(sentimentAspek);
+
+        const traces = [
+            {
+                name: "positive",
+                x: aspekLabels,
+                y: aspekLabels.map(a => sentimentAspek[a]["positive"] ?? 0),
+                type: "bar",
+                marker: {color: "#22c55e"}
+            },
+            {
+                name: "neutral",
+                x: aspekLabels,
+                y: aspekLabels.map(a => sentimentAspek[a]["neutral"] ?? 0),
+                type: "bar",
+                marker: {color: "#64748b"}
+            },
+            {
+                name: "negative",
+                x: aspekLabels,
+                y: aspekLabels.map(a => sentimentAspek[a]["negative"] ?? 0),
+                type: "bar",
+                marker: {color: "#ef4444"}
+            }
+        ];
+
+        Plotly.newPlot("sentimentAspekChart", traces, {
+            barmode: "stack",
+            margin: {t: 10, r: 10, b: 60, l: 40},
+            height: 420
+        });
+    </script>
+
+</section>
+{% endblock %}
